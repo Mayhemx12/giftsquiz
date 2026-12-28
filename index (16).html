@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiritual Gifts Discovery</title>
+  <style>
+    :root {
+      --navy: #004a99;
+      --blue: #0076ce;
+      --gold: #c9a227;
+      --bg: #f7f9fc;
+      --text: #1a1a1a;
+      --muted: #555;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(0,74,153,0.92), rgba(0,74,153,0.75)), url('hero.jpg') center/cover;
+      color: white;
+      text-align: center;
+      padding: 80px 20px 60px;
+    }
+    .hero h1 { font-size: 2.4rem; margin: 0 0 12px; font-weight: 700; }
+    .hero p { font-size: 1.15rem; max-width: 640px; margin: 0 auto; opacity: 0.95; }
+    .container {
+      max-width: 820px;
+      margin: -40px auto 60px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      padding: 40px 32px;
+    }
+    .intro { margin-bottom: 32px; color: var(--muted); }
+    .progress {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin: 20px 0 28px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--blue);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .question {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .question:last-child { border-bottom: none; }
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .scale {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 420px;
+    }
+    .scale label:has(input:checked) {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+      font-weight: 600;
+    }
+    .scale label:hover:not(:has(input:checked)) {
+      background: #f0f7ff;
+      border-color: var(--blue);
+    }
+    .scale label {
+      flex: 1;
+      min-width: 48px;
+      text-align: center;
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      background: white;
+    }
+    .scale input { display: none; }
+    .page-questions { display: none; }
+    .page-questions.active { display: block; }
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+    }
+    button {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--navy); }
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    button.secondary:hover { background: #d1d5db; }
+    #results { display: none; }
+    .gift-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+      background: #fafcff;
+    }
+    .gift-card h3 { margin: 0 0 6px; color: var(--navy); }
+    .score-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      margin: 8px 0 12px;
+      overflow: hidden;
+    }
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      border-radius: 4px;
+    }
+    .scripture { font-style: italic; color: var(--muted); font-size: 0.9rem; }
+    .disclaimer {
+      background: #fff8e6;
+      border-left: 4px solid var(--gold);
+      padding: 16px;
+      margin: 28px 0;
+      font-size: 0.95rem;
+    }
+    .email-box {
+      margin-top: 24px;
+      padding: 20px;
+      background: #f0f7ff;
+      border-radius: 10px;
+    }
+    input[type="email"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 8px 0 12px;
+      font-size: 1rem;
+    }
+    @media (max-width: 600px) {
+      .container { margin: -20px 12px 40px; padding: 24px 16px; }
+      .hero { padding: 60px 16px 40px; }
+      .hero h1 { font-size: 1.8rem; }
+      .scale { flex-direction: column; }
+      .scale label { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Spiritual Gifts Discovery</h1>
+    <p>A reflective tool to notice patterns in how you may be wired to serve others. Not a final answer — just a starting point for conversation with God and people who know you.</p>
+  </div>
+
+  <div class="container">
+    <div id="quiz">
+      <div class="intro">
+        <p>Answer based on what is <em>actually true of you most of the time</em>, not what you wish were true. Rate each statement from “Not true of me” to “Very true of me.” There are about 20 questions, shown 4 at a time.</p>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="questions"></div>
+      <div class="nav-btns">
+        <button class="secondary" id="prevBtn" style="visibility:hidden;">Previous</button>
+        <button id="nextBtn">Next</button>
+      </div>
+    </div>
+
+    <div id="results">
+      <h2 style="color:var(--navy); margin-top:0;">Your Results</h2>
+      <p>These are patterns that often show up in people who lean toward the gifts below. They are exploratory — confirmation comes through the Spirit, fruit over time, and the people who know you best.</p>
+      <div id="giftResults"></div>
+      <div class="disclaimer">
+        <strong>Important:</strong> This is a self-perception tool, not a definitive diagnosis of your spiritual gifts. Every believer has gifts given for building others up (1 Corinthians 12–14; Ephesians 4:12). Love is the context (1 Corinthians 13). Discovery is usually gradual.
+      </div>
+      <div class="email-box">
+        <h3 style="margin-top:0;">Keep a copy</h3>
+        <p>Enter your email to open a pre-filled message with your results (you send it yourself). Or simply copy the summary below.</p>
+        <input type="email" id="emailInput" placeholder="your@email.com">
+        <button id="emailBtn">Email My Results</button>
+        <button class="secondary" id="copyBtn" style="margin-left:8px;">Copy Summary</button>
+      </div>
+      <button onclick="location.reload()" style="margin-top:24px; background:#e2e8f0; color:#333;">Start Over</button>
+    </div>
+  </div>
+
+<script>
+const gifts = {
+  administration: { name: "Administration", scripture: "1 Corinthians 12:28", desc: "You may have a leaning toward organizing people, resources, and processes so that goals get accomplished effectively.", ways: ["Coordinating events or teams", "Creating systems that help others succeed", "Keeping projects on track"] },
+  apostleship: { name: "Apostleship / Pioneering", scripture: "Ephesians 4:11", desc: "You may feel energy starting new things or breaking new ground more than maintaining what already exists.", ways: ["Launching new ministries", "Going where something hasn’t been done yet", "Gathering people around a fresh vision"] },
+  discernment: { name: "Discernment", scripture: "1 Corinthians 12:10", desc: "You may notice underlying issues, inconsistencies, or spiritual dynamics before others do.", ways: ["Spotting what isn’t quite right in a situation", "Protecting a group from poor decisions", "Helping clarify truth vs. confusion"] },
+  encouragement: { name: "Encouragement", scripture: "Romans 12:8", desc: "You may naturally find words that strengthen, comfort, or motivate people when they need it.", ways: ["Speaking life into someone’s situation", "Helping people keep going", "Noticing and naming growth in others"] },
+  evangelism: { name: "Evangelism", scripture: "Ephesians 4:11", desc: "You may find it relatively natural to talk about Jesus in ordinary conversation and see people respond.", ways: ["Explaining the gospel clearly", "Inviting friends into spiritual conversation", "Feeling burden for people far from God"] },
+  faith: { name: "Faith", scripture: "1 Corinthians 12:9", desc: "You may have an unusual confidence in God’s ability that helps others trust Him in difficult circumstances.", ways: ["Stepping forward when others hesitate", "Praying big prayers", "Holding steady when the path is unclear"] },
+  giving: { name: "Giving", scripture: "Romans 12:8", desc: "You may experience joy and freedom in giving resources generously, often beyond what feels comfortable.", ways: ["Funding needs quietly", "Looking for ways to resource ministry", "Giving with little concern for recognition"] },
+  helps: { name: "Helps / Service", scripture: "1 Corinthians 12:28; Romans 12:7", desc: "You may notice practical needs and step in to meet them, often behind the scenes.", ways: ["Handling logistics others overlook", "Freeing leaders to focus on their strengths", "Serving without needing the spotlight"] },
+  hospitality: { name: "Hospitality", scripture: "1 Peter 4:9–10", desc: "You may create environments where people feel welcomed, safe, and cared for.", ways: ["Opening your home", "Making newcomers feel at ease", "Hosting gatherings that build connection"] },
+  intercession: { name: "Intercession", scripture: "Often tied to faith and prophecy", desc: "You may carry a burden to pray for others and see measurable answers over time.", ways: ["Persistent prayer for specific people or situations", "Feeling the weight of others’ needs", "Praying when others have moved on"] },
+  knowledge: { name: "Knowledge", scripture: "1 Corinthians 12:8", desc: "You may grasp biblical truth and see how it applies to situations in clarifying ways.", ways: ["Connecting Scripture to real life", "Helping people understand complex ideas", "Remembering and using truth at the right moment"] },
+  leadership: { name: "Leadership", scripture: "Romans 12:8", desc: "You may naturally cast direction, gather people, and help a group move toward a shared goal.", ways: ["Setting clear next steps", "Motivating others to work together", "Taking responsibility when things need direction"] },
+  mercy: { name: "Mercy", scripture: "Romans 12:8", desc: "You may feel deep compassion for people who are hurting and express it through presence and practical care.", ways: ["Sitting with someone in pain", "Noticing the overlooked", "Offering comfort without needing to fix everything"] },
+  pastor: { name: "Pastor / Shepherding", scripture: "Ephesians 4:11", desc: "You may care about the long-term spiritual growth and well-being of a group of people.", ways: ["Walking with people over time", "Noticing when someone is drifting", "Creating space for growth and accountability"] },
+  prophecy: { name: "Prophecy", scripture: "Romans 12:6; 1 Corinthians 14:3", desc: "You may speak timely truth that strengthens, encourages, or gently corrects others.", ways: ["Sharing a word that fits the moment", "Calling people toward what is right", "Helping a group hear what God may be saying"] },
+  teaching: { name: "Teaching", scripture: "Romans 12:7; Ephesians 4:11", desc: "You may explain Scripture in ways that help others understand and apply it.", ways: ["Breaking down complex passages", "Helping people see how truth works in daily life", "Enjoying the process of learning and explaining"] },
+  wisdom: { name: "Wisdom", scripture: "1 Corinthians 12:8", desc: "You may see how biblical truth applies to practical or complicated situations with insight.", ways: ["Giving counsel that holds up over time", "Seeing the next wise step", "Helping groups navigate hard decisions"] }
+};
+
+// High-quality behavioral questions (subset of a larger bank; samples ~20)
+const bank = [
+  { text: "When a plan stays vague for too long, I start mapping next steps in my head even if no one asked me to.", gifts: { administration: 2, leadership: 1 } },
+  { text: "I feel more alive when I’m helping something new get started than when I’m maintaining something that already works.", gifts: { apostleship: 2, leadership: 1 } },
+  { text: "I often notice small inconsistencies in what people say or how a situation is being framed before most others do.", gifts: { discernment: 2, wisdom: 1 } },
+  { text: "When someone is discouraged, words that lift them tend to come to me fairly naturally.", gifts: { encouragement: 2, mercy: 1 } },
+  { text: "I find myself looking for natural openings to talk about Jesus in ordinary conversations.", gifts: { evangelism: 2, faith: 1 } },
+  { text: "When something looks impossible, I still sense a quiet confidence that God can handle it.", gifts: { faith: 2, prophecy: 1 } },
+  { text: "Giving money or resources to meet a need often feels more like joy than sacrifice to me.", gifts: { giving: 2 } },
+  { text: "I tend to spot practical tasks that need doing and just handle them without being asked.", gifts: { helps: 2, administration: 1 } },
+  { text: "People seem to relax and feel at home when they are in my space or around me.", gifts: { hospitality: 2, mercy: 1 } },
+  { text: "I often find myself praying for specific people or situations long after others have moved on.", gifts: { intercession: 2, faith: 1 } },
+  { text: "When I learn something from Scripture, I almost immediately start thinking about how I would explain it to someone else.", gifts: { teaching: 2, knowledge: 1 } },
+  { text: "In group discussions I naturally start thinking about how we could actually get from here to a clear outcome.", gifts: { leadership: 2, administration: 1 } },
+  { text: "After spending time with someone who is hurting, I sometimes need quiet space more than most people seem to.", gifts: { mercy: 2, pastor: 1 } },
+  { text: "I pay attention to whether people are growing spiritually over months and years, not just how they feel today.", gifts: { pastor: 2, teaching: 1 } },
+  { text: "I sometimes sense a specific truth or direction that fits a situation, and sharing it seems to help people.", gifts: { prophecy: 2, discernment: 1 } },
+  { text: "I enjoy the process of making a complicated idea clear enough that someone else can use it.", gifts: { teaching: 2, knowledge: 1 } },
+  { text: "When a group is stuck on a hard decision, people often look to me for a practical next step that makes sense.", gifts: { wisdom: 2, leadership: 1 } },
+  { text: "I feel restless if roles and responsibilities in a project stay unclear for long.", gifts: { administration: 2 } },
+  { text: "Starting something from nothing (a group, a project, a ministry) energizes me more than improving an existing one.", gifts: { apostleship: 2 } },
+  { text: "I can usually tell when someone’s words and their actual motives or situation don’t quite line up.", gifts: { discernment: 2 } },
+  { text: "I remember details about people’s lives and check in on them later without being prompted.", gifts: { encouragement: 1, pastor: 2, mercy: 1 } },
+  { text: "Talking about the gospel feels more like a natural overflow than a forced task for me.", gifts: { evangelism: 2 } },
+  { text: "I am often the one who says “we should just trust God and move” when others are hesitating.", gifts: { faith: 2, leadership: 1 } },
+  { text: "I look for ways to give that won’t draw attention to me.", gifts: { giving: 2 } },
+  { text: "I would rather handle the behind-the-scenes work so that someone else can do what they do best.", gifts: { helps: 2 } },
+  { text: "Hosting people (even last-minute) rarely feels like a burden to me.", gifts: { hospitality: 2 } },
+  { text: "I sometimes wake up or go through the day with a specific person or situation on my mind to pray for.", gifts: { intercession: 2 } },
+  { text: "I connect ideas from different parts of Scripture or life in ways that help clarify a current situation.", gifts: { knowledge: 2, wisdom: 1 } },
+  { text: "I feel responsible for whether a group actually moves forward or stays stuck.", gifts: { leadership: 2 } },
+  { text: "I am drawn to people who are struggling more than to people who already have it together.", gifts: { mercy: 2, pastor: 1 } },
+  { text: "I think about how to care for a group of people over the long haul, not just the immediate need.", gifts: { pastor: 2 } },
+  { text: "Words of correction or direction sometimes come to me that feel timely rather than just my own opinion.", gifts: { prophecy: 2 } },
+  { text: "I get energy from helping someone finally understand something that was confusing them.", gifts: { teaching: 2 } },
+  { text: "People ask me for advice on practical or relational decisions more often than I expect.", gifts: { wisdom: 2 } }
+];
+
+let selected = [];
+let currentPage = 0;
+const questionsPerPage = 4;
+const answers = {};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function init() {
+  selected = shuffle(bank).slice(0, 20);
+  renderPage();
+  updateProgress();
+}
+
+function renderPage() {
+  const start = currentPage * questionsPerPage;
+  const end = Math.min(start + questionsPerPage, selected.length);
+  const pageQs = selected.slice(start, end);
+
+  const container = document.getElementById('questions');
+  container.innerHTML = `<div class="page-questions active">
+    ${pageQs.map((q, idx) => {
+      const globalIdx = start + idx;
+      return `
+        <div class="question">
+          <div class="q-text">${globalIdx + 1}. ${q.text}</div>
+          <div class="scale">
+            ${[1,2,3,4,5].map(n => `
+              <label>
+                <input type="radio" name="q${globalIdx}" value="${n}" ${answers[globalIdx] == n ? 'checked' : ''}>
+                <span>${n === 1 ? 'Not true' : n === 5 ? 'Very true' : n}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+
+  pageQs.forEach((_, idx) => {
+    const globalIdx = start + idx;
+    document.querySelectorAll(`input[name="q${globalIdx}"]`).forEach(r => {
+      r.addEventListener('change', () => {
+        answers[globalIdx] = parseInt(r.value);
+        updateProgress();
+        const allAnswered = pageQs.every((_, i) => answers[start + i]);
+        if (allAnswered && idx === pageQs.length - 1 && end < selected.length) {
+          setTimeout(() => {
+            currentPage++;
+            renderPage();
+            window.scrollTo({ top: document.querySelector('.container').offsetTop - 20, behavior: 'smooth' });
+          }, 300);
+        }
+      });
+    });
+  });
+
+  document.getElementById('prevBtn').style.visibility = currentPage === 0 ? 'hidden' : 'visible';
+  const isLastPage = end >= selected.length;
+  document.getElementById('nextBtn').textContent = isLastPage ? 'See Results' : 'Next';
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = (answered / selected.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function nextPage() {
+  const start = currentPage * questionsPerPage;
+  const end = Math.min(start + questionsPerPage, selected.length);
+  const pageAnswered = Array.from({length: end - start}, (_, i) => answers[start + i]).every(Boolean);
+  if (!pageAnswered) {
+    alert('Please answer all questions on this page.');
+    return;
+  }
+  if (end < selected.length) {
+    currentPage++;
+    renderPage();
+    updateProgress();
+    window.scrollTo({ top: document.querySelector('.container').offsetTop - 20, behavior: 'smooth' });
+  } else {
+    showResults();
+  }
+}
+
+document.getElementById('nextBtn').addEventListener('click', nextPage);
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (currentPage > 0) {
+    currentPage--;
+    renderPage();
+    updateProgress();
+  }
+});
+
+function showResults() {
+  const scores = {};
+  Object.keys(gifts).forEach(g => scores[g] = 0);
+  selected.forEach((q, i) => {
+    const val = answers[i] || 0;
+    if (val === 0) return;
+    const weight = (val - 1) / 4; // 0 to 1
+    Object.entries(q.gifts).forEach(([gift, mult]) => {
+      scores[gift] += weight * mult;
+    });
+  });
+
+  // Normalize roughly to 0-100
+  const maxPossible = 2 * 5; // rough
+  const ranked = Object.entries(scores)
+    .map(([k, v]) => ({ key: k, score: Math.round((v / 8) * 100) })) // scale
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const resultsDiv = document.getElementById('giftResults');
+  resultsDiv.innerHTML = ranked.map(item => {
+    const g = gifts[item.key];
+    const ways = g.howItShowsUp || g.ways || [];
+    const explore = g.waysToExplore || [];
+    return `
+      <div class="gift-card">
+        <h3>${g.name} <span style="font-weight:normal; color:#666;">(${item.score}%)</span></h3>
+        <div class="score-bar"><div class="score-fill" style="width:${item.score}%"></div></div>
+        <p>${g.description || g.desc}</p>
+        <p class="scripture">${Array.isArray(g.scripture) ? g.scripture.join('; ') : g.scripture}</p>
+        ${ways.length ? `<p><strong>How this might show up:</strong> ${ways.slice(0,4).join('; ')}.</p>` : ''}
+        ${explore.length ? `<p><strong>Ways to explore:</strong> ${explore.slice(0,3).join('; ')}.</p>` : ''}
+        ${g.growthNotes ? `<p><em>${g.growthNotes}</em></p>` : ''}
+        ${g.relatedGifts && g.relatedGifts.length ? `
+          <p><strong>Often pairs with:</strong></p>
+          <ul style="margin:6px 0 0 18px; padding:0;">
+            ${g.relatedGifts.map(rel => {
+              const name = gifts[rel.key] ? gifts[rel.key].name : rel.key;
+              return `<li>${name}: ${rel.connection}</li>`;
+            }).join('')}
+          </ul>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  window.scrollTo(0, 0);
+
+  // Store for email
+  window.resultSummary = ranked.map(item => {
+    const g = gifts[item.key];
+    return `${g.name} (${item.score}%)\n${g.desc}\nScripture: ${g.scripture}\n`;
+  }).join('\n');
+}
+
+document.getElementById('emailBtn').addEventListener('click', () => {
+  const email = document.getElementById('emailInput').value || '';
+  const subject = encodeURIComponent('My Spiritual Gifts Discovery Results');
+  const body = encodeURIComponent(
+    'Here are my results from the Spiritual Gifts Discovery tool:\n\n' +
+    (window.resultSummary || '') +
+    '\n\nThis is a reflective self-perception tool, not a final word. Confirmation comes through the Spirit, fruit, and community over time.\n'
+  );
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const text = 'Spiritual Gifts Discovery Results\n\n' + (window.resultSummary || '');
+  navigator.clipboard.writeText(text).then(() => alert('Summary copied to clipboard.'));
+});
+
+async function loadGifts() {
+  try {
+    const res = await fetch('gifts-data.json');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.gifts) {
+        // Merge richer data over the defaults
+        Object.keys(data.gifts).forEach(k => {
+          if (gifts[k]) Object.assign(gifts[k], data.gifts[k]);
+        });
+      }
+    }
+  } catch (e) {
+    // Fall back to embedded gifts object
+  }
+}
+
+// Call at start
+loadGifts().then(() => init());
+</script>
+</body>
+</html>
