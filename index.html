@@ -124,22 +124,55 @@
     .gift-card {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
       background: #fafcff;
     }
-    .gift-card h3 { margin: 0 0 6px; color: var(--navy); }
+    .gift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .gift-header h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 1.05rem;
+    }
+    .gift-score {
+      font-weight: 600;
+      color: #555;
+      font-size: 0.95rem;
+    }
     .score-bar {
       height: 8px;
       background: #e2e8f0;
       border-radius: 4px;
-      margin: 8px 0 12px;
+      margin: 8px 0 0;
       overflow: hidden;
     }
     .score-fill {
       height: 100%;
       background: linear-gradient(90deg, var(--blue), var(--gold));
       border-radius: 4px;
+    }
+    .gift-details {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.95rem;
+    }
+    .gift-details.open {
+      display: block;
+    }
+    .gift-details p { margin: 8px 0; }
+    .gift-details ul { margin: 6px 0 8px 18px; padding: 0; }
+    .expand-hint {
+      font-size: 0.8rem;
+      color: var(--blue);
+      margin-left: 8px;
     }
     .scripture { font-style: italic; color: var(--muted); font-size: 0.9rem; }
     .disclaimer {
@@ -390,28 +423,34 @@ function showResults() {
     .slice(0, 5);
 
   const resultsDiv = document.getElementById('giftResults');
-  resultsDiv.innerHTML = ranked.map(item => {
+  resultsDiv.innerHTML = ranked.map((item, idx) => {
     const g = gifts[item.key];
     const ways = g.howItShowsUp || g.ways || [];
     const explore = g.waysToExplore || [];
+    const related = g.relatedGifts || [];
     return `
       <div class="gift-card">
-        <h3>${g.name} <span style="font-weight:normal; color:#666;">(${item.score}%)</span></h3>
+        <div class="gift-header" onclick="this.nextElementSibling.classList.toggle('open'); this.querySelector('.expand-hint').textContent = this.nextElementSibling.classList.contains('open') ? '▼' : '▶';">
+          <h3>${g.name} <span class="expand-hint">▶</span></h3>
+          <span class="gift-score">${item.score}%</span>
+        </div>
         <div class="score-bar"><div class="score-fill" style="width:${item.score}%"></div></div>
-        <p>${g.description || g.desc}</p>
-        <p class="scripture">${Array.isArray(g.scripture) ? g.scripture.join('; ') : g.scripture}</p>
-        ${ways.length ? `<p><strong>How this might show up:</strong> ${ways.slice(0,4).join('; ')}.</p>` : ''}
-        ${explore.length ? `<p><strong>Ways to explore:</strong> ${explore.slice(0,3).join('; ')}.</p>` : ''}
-        ${g.growthNotes ? `<p><em>${g.growthNotes}</em></p>` : ''}
-        ${g.relatedGifts && g.relatedGifts.length ? `
-          <p><strong>Often pairs with:</strong></p>
-          <ul style="margin:6px 0 0 18px; padding:0;">
-            ${g.relatedGifts.map(rel => {
-              const name = gifts[rel.key] ? gifts[rel.key].name : rel.key;
-              return `<li>${name}: ${rel.connection}</li>`;
-            }).join('')}
-          </ul>
-        ` : ''}
+        <div class="gift-details">
+          <p>${g.description || g.desc || g.short || ''}</p>
+          <p class="scripture">${Array.isArray(g.scripture) ? g.scripture.join('; ') : g.scripture}</p>
+          ${ways.length ? `<p><strong>How this might show up:</strong></p><ul>${ways.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}
+          ${explore.length ? `<p><strong>Ways to explore:</strong></p><ul>${explore.map(e => `<li>${e}</li>`).join('')}</ul>` : ''}
+          ${g.growthNotes ? `<p><strong>Growth notes:</strong> ${g.growthNotes}</p>` : ''}
+          ${related.length ? `
+            <p><strong>Often pairs with:</strong></p>
+            <ul>
+              ${related.map(rel => {
+                const name = gifts[rel.key] ? gifts[rel.key].name : rel.key;
+                return `<li>${name}: ${rel.connection}</li>`;
+              }).join('')}
+            </ul>
+          ` : ''}
+        </div>
       </div>
     `;
   }).join('');
