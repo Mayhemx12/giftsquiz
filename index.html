@@ -127,6 +127,7 @@
       padding: 16px 18px;
       margin-bottom: 12px;
       background: #fafcff;
+      cursor: pointer;
     }
     .gift-header {
       display: flex;
@@ -429,8 +430,8 @@ function showResults() {
     const explore = g.waysToExplore || [];
     const related = g.relatedGifts || [];
     return `
-      <div class="gift-card">
-        <div class="gift-header" onclick="this.nextElementSibling.classList.toggle('open'); this.querySelector('.expand-hint').textContent = this.nextElementSibling.classList.contains('open') ? '▼' : '▶';">
+        <div class="gift-card" onclick="const details = this.querySelector('.gift-details'); const hint = this.querySelector('.expand-hint'); details.classList.toggle('open'); hint.textContent = details.classList.contains('open') ? '▼' : '▶';">
+        <div class="gift-header">
           <h3>${g.name} <span class="expand-hint">▶</span></h3>
           <span class="gift-score">${item.score}%</span>
         </div>
